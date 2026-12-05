@@ -1,0 +1,47 @@
+name: preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: windows-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build and smoke-test the preview executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/docs bundle/testdata/configs
+          executable=oddyness
+          if [[ "$RUNNER_OS" == Windows ]]; then executable=oddyness.exe; fi
+          go build -trimpath -ldflags "-X main.version=preview-${GITHUB_SHA:0:7}" -o "bundle/$executable" ./cmd/oddyness
+          "bundle/$executable" version
+          cp README.md LICENSE bundle/
+          cp -R docs/. bundle/docs/
+          cp -R testdata/configs/small-stock bundle/testdata/configs/
+      - name: Name package for runner architecture
+        id: package
+        shell: bash
+        run: echo "name=$(go env GOOS)-$(go env GOARCH)" >> "$GITHUB_OUTPUT"
+      - name: Upload preview package
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddyness-preview-${{ steps.package.outputs.name }}
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 14
