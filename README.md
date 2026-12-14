@@ -24,7 +24,7 @@ workflow `ci` также собирает CLI для Linux, Windows и macOS с 
 На Linux, Windows и macOS соберётся исполняемый файл вместе с README, лицензией, документацией
 и тестовой конфигурацией «Малый склад»; запуск `oddyness version` проверяется на том же runner.
 Скачанный артефакт доступен 14 дней и не является релизом. Подробности и ограничения —
-[план реализации, P25](docs/implementation/plan.md#p25-первый-воспроизводимый-preview).
+[инструкция preview](docs/implementation/preview.md) и [план реализации, P25](docs/implementation/plan.md#p25-первый-воспроизводимый-preview).
 
 Начать работу: [план реализации](docs/implementation/plan.md).
 Архитектура: [как устроена платформа](docs/implementation/architecture.md).
